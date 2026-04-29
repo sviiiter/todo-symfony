@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tests\Unit\Controller;
 
 use App\Controller\TodoController;
@@ -122,7 +124,7 @@ class TodoControllerTest extends TestCase
         $response = $this->controller->create($request);
 
         $this->assertSame(422, $response->getStatusCode());
-        $body = json_decode((string)$response->getContent(), true);
+        $body = json_decode((string) $response->getContent(), true);
         $this->assertArrayHasKey('errors', $body);
     }
 
@@ -141,7 +143,7 @@ class TodoControllerTest extends TestCase
 
         $this->em->expects($this->never())->method('persist');
 
-        $request = new Request(content: (string)json_encode(['title' => str_repeat('x', 256)]));
+        $request = new Request(content: (string) json_encode(['title' => str_repeat('x', 256)]));
         $response = $this->controller->create($request);
 
         $this->assertSame(422, $response->getStatusCode());
@@ -177,7 +179,7 @@ class TodoControllerTest extends TestCase
         $response = $this->controller->show(99999);
 
         $this->assertSame(404, $response->getStatusCode());
-        $body = json_decode((string)$response->getContent(), true);
+        $body = json_decode((string) $response->getContent(), true);
         $this->assertArrayHasKey('error', $body);
     }
 
@@ -213,14 +215,14 @@ class TodoControllerTest extends TestCase
         $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
         $this->validator->expects($this->once())->method('validate')->willReturn(new ConstraintViolationList());
         $this->serializer->expects($this->once())->method('serialize')
-            ->willReturnCallback(fn($t) => json_encode(['title' => $t->getTitle(), 'completed' => $t->isCompleted()]));
+            ->willReturnCallback(fn ($t) => json_encode(['title' => $t->getTitle(), 'completed' => $t->isCompleted()]));
         $this->em->expects($this->once())->method('flush');
 
         $request = new Request(content: '{"completed":true}');
         $response = $this->controller->update(1, $request);
 
         $this->assertSame(200, $response->getStatusCode());
-        $body = json_decode((string)$response->getContent(), true);
+        $body = json_decode((string) $response->getContent(), true);
         $this->assertSame('Original title', $body['title']);
     }
 

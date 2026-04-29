@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\Todo;
@@ -20,15 +22,16 @@ class TodoController extends AbstractController
         private readonly TodoRepository $repository,
         private readonly SerializerInterface $serializer,
         private readonly ValidatorInterface $validator,
-    ) {}
+    ) {
+    }
 
     #[Route('', name: 'list', methods: ['GET'])]
     public function list(): JsonResponse
     {
         $todos = $this->repository->findAllOrderedByCreatedAt();
         $json = $this->serializer->serialize($todos, 'json', ['groups' => ['todo:read']]);
-
-        return new JsonResponse(json_decode($json, true), JsonResponse::HTTP_OK);
+        ;
+        return new JsonResponse(json_decode($json, ), JsonResponse::HTTP_OK);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
@@ -65,7 +68,7 @@ class TodoController extends AbstractController
 
         $json = $this->serializer->serialize($todo, 'json', ['groups' => ['todo:read']]);
 
-        return new JsonResponse(json_decode($json), JsonResponse::HTTP_OK);
+        return new JsonResponse(json_decode($json, true), JsonResponse::HTTP_OK);
     }
 
     #[Route('/{id}', name: 'update', methods: ['PUT'])]
@@ -96,7 +99,7 @@ class TodoController extends AbstractController
 
         $json = $this->serializer->serialize($todo, 'json', ['groups' => ['todo:read']]);
 
-        return new JsonResponse(json_decode($json), JsonResponse::HTTP_OK);
+        return new JsonResponse(json_decode($json, true), JsonResponse::HTTP_OK);
     }
 
     #[Route('/{id}', name: 'delete', methods: ['DELETE'])]
