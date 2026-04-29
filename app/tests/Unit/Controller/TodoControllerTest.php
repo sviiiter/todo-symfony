@@ -83,7 +83,7 @@ class TodoControllerTest extends TestCase
         $todo = $this->makeTodo(1, 'Buy milk');
         $json = '{"id":1,"title":"Buy milk","completed":false}';
 
-        $this->serializer->method('deserialize')
+        $this->serializer->expects($this->once())->method('deserialize')
             ->willReturn($todo);
 
         $this->validator->expects($this->once())
@@ -93,7 +93,7 @@ class TodoControllerTest extends TestCase
         $this->em->expects($this->once())->method('persist')->with($todo);
         $this->em->expects($this->once())->method('flush');
 
-        $this->serializer->method('serialize')
+        $this->serializer->expects($this->once())->method('serialize')
             ->willReturn($json);
 
         $request = new Request(content: '{"title":"Buy milk"}');
@@ -107,14 +107,14 @@ class TodoControllerTest extends TestCase
     {
         $todo = new Todo();
 
-        $this->serializer->method('deserialize')->willReturn($todo);
+        $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
 
         $violation = $this->createMock(ConstraintViolation::class);
-        $violation->method('getPropertyPath')->willReturn('title');
-        $violation->method('getMessage')->willReturn('This value should not be blank.');
+        $violation->expects($this->once())->method('getPropertyPath')->willReturn('title');
+        $violation->expects($this->once())->method('getMessage')->willReturn('This value should not be blank.');
         $violations = new ConstraintViolationList([$violation]);
 
-        $this->validator->method('validate')->willReturn($violations);
+        $this->validator->expects($this->once())->method('validate')->willReturn($violations);
 
         $this->em->expects($this->never())->method('persist');
 
@@ -122,7 +122,7 @@ class TodoControllerTest extends TestCase
         $response = $this->controller->create($request);
 
         $this->assertSame(422, $response->getStatusCode());
-        $body = json_decode($response->getContent(), true);
+        $body = json_decode((string)$response->getContent(), true);
         $this->assertArrayHasKey('errors', $body);
     }
 
@@ -130,18 +130,18 @@ class TodoControllerTest extends TestCase
     {
         $todo = new Todo();
 
-        $this->serializer->method('deserialize')->willReturn($todo);
+        $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
 
         $violation = $this->createMock(ConstraintViolation::class);
-        $violation->method('getPropertyPath')->willReturn('title');
-        $violation->method('getMessage')->willReturn('This value is too long.');
+        $violation->expects($this->once())->method('getPropertyPath')->willReturn('title');
+        $violation->expects($this->once())->method('getMessage')->willReturn('This value is too long.');
         $violations = new ConstraintViolationList([$violation]);
 
-        $this->validator->method('validate')->willReturn($violations);
+        $this->validator->expects($this->once())->method('validate')->willReturn($violations);
 
         $this->em->expects($this->never())->method('persist');
 
-        $request = new Request(content: json_encode(['title' => str_repeat('x', 256)]));
+        $request = new Request(content: (string)json_encode(['title' => str_repeat('x', 256)]));
         $response = $this->controller->create($request);
 
         $this->assertSame(422, $response->getStatusCode());
@@ -159,7 +159,7 @@ class TodoControllerTest extends TestCase
             ->with(5)
             ->willReturn($todo);
 
-        $this->serializer->method('serialize')->willReturn($json);
+        $this->serializer->expects($this->once())->method('serialize')->willReturn($json);
 
         $response = $this->controller->show(5);
 
@@ -177,7 +177,7 @@ class TodoControllerTest extends TestCase
         $response = $this->controller->show(99999);
 
         $this->assertSame(404, $response->getStatusCode());
-        $body = json_decode($response->getContent(), true);
+        $body = json_decode((string)$response->getContent(), true);
         $this->assertArrayHasKey('error', $body);
     }
 
@@ -190,13 +190,13 @@ class TodoControllerTest extends TestCase
 
         $this->repository->expects($this->once())->method('find')->with(1)->willReturn($todo);
 
-        $this->serializer->method('deserialize')->willReturn($todo);
+        $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
 
-        $this->validator->method('validate')->willReturn(new ConstraintViolationList());
+        $this->validator->expects($this->once())->method('validate')->willReturn(new ConstraintViolationList());
 
         $this->em->expects($this->once())->method('flush');
 
-        $this->serializer->method('serialize')->willReturn($json);
+        $this->serializer->expects($this->once())->method('serialize')->willReturn($json);
 
         $request = new Request(content: '{"title":"Updated","completed":true}');
         $response = $this->controller->update(1, $request);
@@ -209,17 +209,18 @@ class TodoControllerTest extends TestCase
     {
         $todo = $this->makeTodo(1, 'Original title');
 
-        $this->repository->method('find')->willReturn($todo);
-        $this->serializer->method('deserialize')->willReturn($todo);
-        $this->validator->method('validate')->willReturn(new ConstraintViolationList());
-        $this->serializer->method('serialize')
+        $this->repository->expects($this->once())->method('find')->willReturn($todo);
+        $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
+        $this->validator->expects($this->once())->method('validate')->willReturn(new ConstraintViolationList());
+        $this->serializer->expects($this->once())->method('serialize')
             ->willReturnCallback(fn($t) => json_encode(['title' => $t->getTitle(), 'completed' => $t->isCompleted()]));
+        $this->em->expects($this->once())->method('flush');
 
         $request = new Request(content: '{"completed":true}');
         $response = $this->controller->update(1, $request);
 
         $this->assertSame(200, $response->getStatusCode());
-        $body = json_decode($response->getContent(), true);
+        $body = json_decode((string)$response->getContent(), true);
         $this->assertSame('Original title', $body['title']);
     }
 
@@ -237,13 +238,13 @@ class TodoControllerTest extends TestCase
     {
         $todo = $this->makeTodo(1, 'Existing');
 
-        $this->repository->method('find')->willReturn($todo);
-        $this->serializer->method('deserialize')->willReturn($todo);
+        $this->repository->expects($this->once())->method('find')->willReturn($todo);
+        $this->serializer->expects($this->once())->method('deserialize')->willReturn($todo);
 
         $violation = $this->createMock(ConstraintViolation::class);
-        $violation->method('getPropertyPath')->willReturn('title');
-        $violation->method('getMessage')->willReturn('This value should not be blank.');
-        $this->validator->method('validate')->willReturn(new ConstraintViolationList([$violation]));
+        $violation->expects($this->once())->method('getPropertyPath')->willReturn('title');
+        $violation->expects($this->once())->method('getMessage')->willReturn('This value should not be blank.');
+        $this->validator->expects($this->once())->method('validate')->willReturn(new ConstraintViolationList([$violation]));
 
         $this->em->expects($this->never())->method('flush');
 

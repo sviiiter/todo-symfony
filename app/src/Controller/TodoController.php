@@ -28,7 +28,7 @@ class TodoController extends AbstractController
         $todos = $this->repository->findAllOrderedByCreatedAt();
         $json = $this->serializer->serialize($todos, 'json', ['groups' => ['todo:read']]);
 
-        return new JsonResponse(json_decode($json), JsonResponse::HTTP_OK);
+        return new JsonResponse(json_decode($json, true), JsonResponse::HTTP_OK);
     }
 
     #[Route('', name: 'create', methods: ['POST'])]
@@ -51,7 +51,7 @@ class TodoController extends AbstractController
 
         $json = $this->serializer->serialize($todo, 'json', ['groups' => ['todo:read']]);
 
-        return new JsonResponse(json_decode($json), JsonResponse::HTTP_CREATED);
+        return new JsonResponse(json_decode($json, true), JsonResponse::HTTP_CREATED);
     }
 
     #[Route('/{id}', name: 'show', methods: ['GET'])]
