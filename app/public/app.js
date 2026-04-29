@@ -57,7 +57,7 @@ function todoApp() {
                 }
 
                 const newTodo = await this.api('POST', '/api/todos', body);
-                this.todos.push(newTodo);
+                this.todos.unshift(newTodo);
                 this.form.title = '';
                 this.form.descriptionText = '';
                 this.form.description = false;
