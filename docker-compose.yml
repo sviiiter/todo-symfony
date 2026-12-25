@@ -1,0 +1,25 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    volumes:
+      - ./app:/var/www/html
+    networks:
+      - todo_net
+
+  nginx:
+    image: nginx:stable-alpine
+    ports:
+      - "8090:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - todo_net
+
+networks:
+  todo_net:
+    driver: bridge

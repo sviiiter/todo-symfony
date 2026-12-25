@@ -1,0 +1,5 @@
+CLAUDE.md
+.idea
+app/.env
+app/.env.dev
+app/.env.test
